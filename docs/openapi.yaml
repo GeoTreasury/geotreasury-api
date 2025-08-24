@@ -1,0 +1,203 @@
+openapi: 3.0.3
+info:
+  title: GeoTreasury API
+  version: 0.1.0
+  description: REST API for merchants, subscriptions, prices, and webhooks
+servers:
+  - url: http://localhost:3000
+components:
+  securitySchemes:
+    ApiKey:
+      type: apiKey
+      in: header
+      name: x-gt-api-key
+  schemas:
+    MerchantSettings:
+      type: object
+      required: [ubiPercent, tokenPolicyId, tokenAssetNameHex, tokenDecimals, merchantPayoutAddress, ubiTreasuryAddress]
+      properties:
+        ubiPercent: { type: number, minimum: 0.02, maximum: 0.1 }
+        tokenPolicyId: { type: string }
+        tokenAssetNameHex: { type: string }
+        tokenDecimals: { type: integer, minimum: 0 }
+        merchantPayoutAddress: { type: string }
+        ubiTreasuryAddress: { type: string }
+        metadata: { type: object, additionalProperties: true }
+paths:
+  /healthz:
+    get:
+      summary: Liveness probe
+      responses:
+        '200':
+          description: OK
+  /readyz:
+    get:
+      summary: Readiness probe
+      responses:
+        '200': { description: Ready }
+        '503': { description: Unavailable }
+  /v1/merchants/settings:
+    post:
+      security: [ { ApiKey: [] } ]
+      summary: Update merchant settings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MerchantSettings' }
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties: { ok: { type: boolean } }
+  /v1/merchants/api-keys/rotate:
+    post:
+      security: [ { ApiKey: [] } ]
+      summary: Rotate API key (returns once)
+      responses:
+        '200':
+          description: New API key
+          content:
+            application/json:
+              schema:
+                type: object
+                properties: { apiKey: { type: string } }
+  /v1/products:
+    post:
+      security: [ { ApiKey: [] } ]
+      summary: Create product
+      responses:
+        '200': { description: Created }
+    get:
+      security: [ { ApiKey: [] } ]
+      summary: List products
+      responses:
+        '200': { description: List }
+  /v1/prices:
+    post:
+      security: [ { ApiKey: [] } ]
+      summary: Create price
+      responses:
+        '200': { description: Created }
+    get:
+      security: [ { ApiKey: [] } ]
+      summary: List prices
+      responses:
+        '200': { description: List }
+  /v1/customers:
+    post:
+      security: [ { ApiKey: [] } ]
+      summary: Create/upsert customer
+      responses:
+        '200': { description: Created }
+  /v1/subscriptions:
+    post:
+      security: [ { ApiKey: [] } ]
+      summary: Create subscription
+      responses:
+        '200': { description: Created }
+  /v1/subscriptions/{id}:
+    get:
+      security: [ { ApiKey: [] } ]
+      summary: Get subscription
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Subscription }
+  /v1/subscriptions/{id}/metadata:
+    patch:
+      security: [ { ApiKey: [] } ]
+      summary: Patch metadata/entitlements
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Patched }
+  /v1/subscriptions/{id}/change-price:
+    post:
+      security: [ { ApiKey: [] } ]
+      summary: Change price
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Scheduled }
+  /v1/subscriptions/{id}/cancel:
+    post:
+      security: [ { ApiKey: [] } ]
+      summary: Cancel subscription
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Canceled }
+  /v1/webhooks/endpoints:
+    post:
+      security: [ { ApiKey: [] } ]
+      summary: Create webhook endpoint (returns secret once)
+      responses:
+        '200': { description: Created }
+    get:
+      security: [ { ApiKey: [] } ]
+      summary: List webhook endpoints
+      responses:
+        '200': { description: List }
+  /v1/webhooks/endpoints/{id}/rotate:
+    post:
+      security: [ { ApiKey: [] } ]
+      summary: Rotate endpoint secret
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Rotated }
+  /v1/webhooks/endpoints/{id}/revoke:
+    post:
+      security: [ { ApiKey: [] } ]
+      summary: Revoke endpoint
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Revoked }
+  /v1/webhooks/endpoints/test:
+    post:
+      security: [ { ApiKey: [] } ]
+      summary: Test webhook delivery
+      responses:
+        '200': { description: Delivered }
+        '502': { description: Failed }
+  /v1/cardano/validate:
+    post:
+      security: [ { ApiKey: [] } ]
+      summary: Validate Cardano address
+      responses:
+        '200': { description: Valid flag }
+  /v1/cardano/utxos:
+    post:
+      security: [ { ApiKey: [] } ]
+      summary: List UTXOs for address
+      responses:
+        '200': { description: List }
+  /v1/cardano/blockfrost/webhook:
+    post:
+      summary: Inbound Blockfrost webhook (HMAC + optional IP allowlist)
+      responses:
+        '200': { description: Accepted }
+

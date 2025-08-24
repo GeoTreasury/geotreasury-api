@@ -1,0 +1,73 @@
+# Task ID: 6
+# Title: Implement Subscription Creation Flow
+# Status: pending
+# Dependencies: 2, 4, 5
+# Priority: high
+# Description: Develop the complete flow for creating a new subscription, including generating the smart contract address and subscription NFT.
+# Details:
+1. Implement the subscription creation service:
+   - Generate a unique subscription ID
+   - Create a subscription NFT
+   - Calculate the script address based on subscription parameters
+   - Store subscription details in the database
+   - Set initial status to 'pending'
+2. Create helper functions to:
+   - Calculate amount_per_interval based on price
+   - Determine next_due date based on interval
+   - Generate the subscription datum
+3. Implement validation for subscription parameters
+4. Add support for metadata and entitlements
+5. Create a service to check subscription funding status
+6. Implement status transition logic
+
+# Test Strategy:
+1. Unit tests for subscription creation logic
+2. Integration tests for the complete flow
+3. Test NFT creation and uniqueness
+4. Test script address generation
+5. Test status transitions
+6. Test with various price configurations
+
+# Subtasks:
+## 1. Define subscription creation API contract [pending]
+### Dependencies: None
+### Description: Specify request/response schema, validation rules, and error cases for POST /v1/subscriptions.
+### Details:
+
+
+## 2. NFT minting and subscription NFT tracking [pending]
+### Dependencies: None
+### Description: Implement NFT policy and mint during subscription creation; store subscription_nft mapping in DB.
+### Details:
+
+
+## 3. Script address generation and datum construction [pending]
+### Dependencies: None
+### Description: Generate script address and build datum from price and merchant config; persist initial UTXO requirements.
+### Details:
+
+
+## 4. Database operations and state transitions [pending]
+### Dependencies: None
+### Description: Insert subscription, update status (pending->active), track next_due, and months_funded_cache.
+### Details:
+
+
+## 5. Idempotency and error handling [pending]
+### Dependencies: None
+### Description: Ensure subscription creation is idempotent with unique keys; implement error classification and retries.
+### Details:
+
+
+## 6. Sequence diagram and operational runbook [pending]
+### Dependencies: None
+### Description: Produce sequence diagrams for the flow and a runbook for operators including failure modes.
+### Details:
+
+
+## 7. Integration/E2E tests [pending]
+### Dependencies: None
+### Description: Create end-to-end tests covering happy path and error scenarios for subscription creation.
+### Details:
+
+

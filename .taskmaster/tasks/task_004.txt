@@ -1,0 +1,81 @@
+# Task ID: 4
+# Title: Implement Smart Contract Logic
+# Status: deferred
+# Dependencies: 3
+# Priority: high
+# Description: Develop the Plutus smart contract for subscription escrow with claim, top-up, and cancel paths as specified in the PRD.
+# Details:
+1. Design the datum structure containing:
+   - merchant_pkh
+   - user_pkh
+   - token_unit
+   - amount_per_interval
+   - interval_secs
+   - next_due
+   - subscription_nft
+2. Implement the validator script with three spending paths:
+   - Claim path: Verify current time ≥ next_due, split payment between merchant and UBI treasury, update next_due
+   - Top-up path: Allow adding funds without changing next_due
+   - Cancel path: Allow user to withdraw remainder anytime
+3. Create helper functions to generate the script address
+4. Implement functions to create the subscription NFT
+5. Create utilities to serialize/deserialize the datum
+6. Develop transaction templates for each path
+7. Implement test helpers for contract interaction
+
+# Test Strategy:
+1. Unit tests for datum serialization/deserialization
+2. Property-based tests for validator logic
+3. Integration tests for each spending path
+4. Test edge cases (zero amounts, expired subscriptions)
+5. Test on Cardano testnet with real transactions
+
+# Subtasks:
+## 1. Design datum structures for subscription UTXO [pending]
+### Dependencies: None
+### Description: Define Plutus datum types: merchant_pkh, user_pkh, token_unit, amount_per_interval, interval_secs, next_due, subscription_nft.
+### Details:
+
+
+## 2. Implement validator path: claim [pending]
+### Dependencies: None
+### Description: Implement claim validation: ensure now >= next_due, split payment to merchant and UBI, re-lock with updated next_due, preserve subscription_nft.
+### Details:
+
+
+## 3. Implement validator path: top-up [pending]
+### Dependencies: None
+### Description: Allow adding funds while keeping next_due unchanged; validate token_unit and NFT presence.
+### Details:
+
+
+## 4. Implement validator path: cancel [pending]
+### Dependencies: None
+### Description: Allow user to withdraw remainder; validate ownership and preserve invariant constraints.
+### Details:
+
+
+## 5. Serialization helpers for datum/redeemer [pending]
+### Dependencies: None
+### Description: Build CBOR/PlutusData serialization utilities to ensure consistent on/off-chain encoding.
+### Details:
+
+
+## 6. Unit tests and property tests for validator [pending]
+### Dependencies: None
+### Description: Write test vectors and QuickCheck-style property tests for claim, top-up, and cancel paths.
+### Details:
+
+
+## 7. Integration scaffolding and off-chain code [pending]
+### Dependencies: None
+### Description: Provide off-chain endpoints or scripts to build/redeem transactions with the validator.
+### Details:
+
+
+## 8. Transaction templates and reference scripts [pending]
+### Dependencies: None
+### Description: Build transaction templates and reference script handling for claim, top-up, and cancel paths.
+### Details:
+
+

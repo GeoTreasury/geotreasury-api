@@ -1,0 +1,17 @@
+# Task ID: 13
+# Title: Implement per-merchant webhook secret management (Stripe-style)
+# Status: pending
+# Dependencies: 7
+# Priority: high
+# Description: Generate unique webhook secrets per merchant, support multiple endpoints with separate secrets, rotation & revocation, hashed storage, and verification updates.
+# Details:
+- Add DB tables: webhook_endpoints(id, merchant_id, url, secret_hash, status, created_at, last_used_at)
+- Secret generation API: POST /v1/webhooks/endpoints (returns secret once)
+- List endpoints: GET /v1/webhooks/endpoints
+- Rotate/revoke: POST /v1/webhooks/endpoints/:id/rotate, POST /v1/webhooks/endpoints/:id/revoke
+- HMAC: sign per endpoint with its secret; fallback to global env secret for legacy
+- Enforce replay window per endpoint/merchant; log deliveries
+- Add audits; update docs & examples; tests for signing/verification & rotation
+
+# Test Strategy:
+Unit tests for HMAC; integration tests for create/rotate/revoke and delivery selection; migration tests

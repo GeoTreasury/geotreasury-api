@@ -1,0 +1,69 @@
+# Task ID: 10
+# Title: Implement Security and Compliance Features
+# Status: pending
+# Dependencies: 1, 5, 7
+# Priority: high
+# Description: Enhance the API with security features including rate limiting, request validation, CORS, and webhook security.
+# Details:
+1. Implement comprehensive API security:
+   - Rate limiting per merchant and endpoint
+   - Request validation for all endpoints
+   - CORS allowlist configuration
+   - Helmet header hardening
+   - API key rotation capability
+2. Enhance webhook security:
+   - Implement HMAC signature verification
+   - Add replay protection with Redis
+   - Add IP allowlisting option
+3. Implement audit logging for sensitive operations
+4. Add request tracing with unique request IDs
+5. Create security monitoring and alerting
+6. Implement API key hashing for storage
+7. Add input sanitization to prevent injection attacks
+
+# Test Strategy:
+1. Security penetration tests
+2. Rate limit bypass tests
+3. CORS configuration tests
+4. Webhook signature forgery tests
+5. Replay attack tests
+6. Input validation tests with malicious payloads
+7. API key rotation tests
+
+# Subtasks:
+## 1. Rate limiting and CORS configuration [done]
+### Dependencies: None
+### Description: Configure rate limits per API key and strict CORS allowlist.
+### Details:
+
+
+## 2. Request validation and sanitization [pending]
+### Dependencies: None
+### Description: Implement schema validation, payload size limits, and input sanitization.
+### Details:
+
+
+## 3. Webhook HMAC verification middleware [pending]
+### Dependencies: None
+### Description: Verify signatures with replay protection using timestamp and nonce window.
+### Details:
+
+
+## 4. Audit logging and tamper-evident logs [pending]
+### Dependencies: None
+### Description: Implement audit logs for sensitive actions with append-only storage design and integrity checks.
+### Details:
+
+
+## 5. API key management and rotation [pending]
+### Dependencies: None
+### Description: Create API key issuance, hashing/storage, rotation procedures, and revocation endpoints.
+### Details:
+
+
+## 6. Security testing and threat modeling [pending]
+### Dependencies: None
+### Description: Define threat model, add automated security checks (linting, dependency scanning), and penetration testing plan.
+### Details:
+
+

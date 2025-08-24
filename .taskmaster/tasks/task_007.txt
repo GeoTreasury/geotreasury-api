@@ -1,0 +1,93 @@
+# Task ID: 7
+# Title: Implement Webhook System
+# Status: in-progress
+# Dependencies: 1, 2, 5
+# Priority: medium
+# Description: Develop the outbound webhook system to notify merchants of subscription lifecycle events with proper security and retry mechanisms.
+# Details:
+1. Implement webhook payload generation for events:
+   - subscription.created
+   - subscription.active
+   - subscription.past_due
+   - subscription.canceled
+   - topup_needed
+2. Create the webhook delivery service with:
+   - HMAC SHA-256 signature generation (x-gt-signature)
+   - Timestamp header (x-gt-timestamp)
+   - 5-minute replay protection
+   - Retry logic with exponential backoff
+3. Implement webhook event queuing using a job queue
+4. Create a webhook delivery worker
+5. Add logging for webhook attempts and responses
+6. Implement idempotency using Redis
+7. Create webhook testing tools for merchants
+
+# Test Strategy:
+1. Unit tests for payload generation and signature
+2. Integration tests for webhook delivery
+3. Tests for retry logic
+4. Tests for idempotency
+5. Tests for replay protection
+6. Load tests for webhook processing
+
+# Subtasks:
+## 1. Define v1 webhook payload schemas and TS types [pending]
+### Dependencies: None
+### Description: Create TypeScript types per event and JSON Schemas for subscription.created, subscription.active, subscription.past_due, subscription.canceled, and topup_needed.
+### Details:
+
+
+## 2. Canonicalization and headers spec [pending]
+### Dependencies: None
+### Description: Define canonical JSON stringification, required headers (x-gt-signature, x-gt-timestamp, x-gt-event, x-gt-version), and versioning rules.
+### Details:
+
+
+## 3. HMAC signature + replay protection [pending]
+### Dependencies: None
+### Description: Implement HMAC-SHA256 signing and timestamp window (default 5 minutes) with merchant-specific replay window from endpoint config.
+### Details:
+
+
+## 4. Delivery service with retries and DLQ [pending]
+### Dependencies: None
+### Description: Implement async delivery with exponential backoff (1m,5m,15m,1h), jitter, max attempts, and DLQ via Redis list/stream.
+### Details:
+
+
+## 5. Idempotency keys in Redis [pending]
+### Dependencies: None
+### Description: Use eventId + attempt-derived keys in Redis to guarantee idempotent deliveries and suppress duplicates.
+### Details:
+
+
+## 6. Logging and metrics for webhooks [pending]
+### Dependencies: None
+### Description: Add structured logs and Prometheus metrics for attempts, successes, failures, latency, and retries.
+### Details:
+
+
+## 7. Verification examples [pending]
+### Dependencies: None
+### Description: Provide verification examples for Node.js, Python, and curl showing signature check and replay window enforcement.
+### Details:
+
+
+## 8. Integrate endpoint management with delivery [pending]
+### Dependencies: None
+### Description: Wire /v1/webhooks/endpoints routes to delivery service and secret decryption; update docs references.
+### Details:
+
+
+## 9. Testing: unit + integration [pending]
+### Dependencies: None
+### Description: Add tests for signature verification, replay window, retry/backoff behavior, idempotency, and network failures.
+### Details:
+
+
+## 10. Docs: schemas and security guidance [pending]
+### Dependencies: None
+### Description: Update docs with JSON Schema examples, header semantics, security recommendations, and troubleshooting.
+### Details:
+
+

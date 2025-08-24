@@ -1,0 +1,56 @@
+# Task ID: 1
+# Title: Setup Project Infrastructure
+# Status: done
+# Dependencies: None
+# Priority: high
+# Description: Initialize the Node.js/Express project with TypeScript, configure environment variables, and set up database connections for Postgres and Redis.
+# Details:
+1. Create a new Node.js project with TypeScript
+2. Set up Express with middleware for security (Helmet, CORS, rate limiting)
+3. Configure environment variables as specified in PRD (DATABASE_URL, REDIS_URL, CARDANO_NETWORK, etc.)
+4. Set up Postgres connection using an ORM like Prisma or TypeORM
+5. Configure Redis for idempotency and caching
+6. Implement health check endpoints (/healthz, /metrics)
+7. Set up structured logging with request ID tracking
+8. Configure error handling middleware
+9. Implement basic security measures (API key validation, request validation)
+10. Set up project directory structure following best practices
+
+# Test Strategy:
+1. Unit tests for configuration loading
+2. Integration tests for database and Redis connections
+3. Health endpoint tests
+4. Security middleware tests
+5. Logging tests to ensure proper format
+
+# Subtasks:
+## 1. Bootstrap Node.js/Express + TypeScript project [done]
+### Dependencies: None
+### Description: Initialize project structure, tsconfig, scripts, and base Express app with healthz route.
+### Details:
+
+
+## 2. Environment configuration [done]
+### Dependencies: None
+### Description: Define .env schema (DATABASE_URL, REDIS_URL, CARDANO_NETWORK, BLOCKFROST_API_KEY_MAINNET, APP_BASE_URL, GEOTREASURY_WEBHOOK_SECRET, LOG_LEVEL) and validation.
+### Details:
+
+
+## 3. Security middleware baseline [done]
+### Dependencies: None
+### Description: Add Helmet, CORS, rate-limit placeholders, and request ID middleware.
+### Details:
+
+
+## 4. Database connections setup [done]
+### Dependencies: None
+### Description: Configure Postgres and Redis clients, connection pooling, and graceful shutdown hooks.
+### Details:
+
+
+## 5. Project tooling and scripts [done]
+### Dependencies: None
+### Description: Set up ESLint, Prettier, Husky pre-commit, npm scripts, and CI scaffolding.
+### Details:
+
+

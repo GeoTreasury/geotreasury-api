@@ -1,0 +1,71 @@
+# Task ID: 8
+# Title: Implement Subscription Claimer Worker
+# Status: pending
+# Dependencies: 3, 4, 6
+# Priority: high
+# Description: Develop the worker that identifies due subscriptions, builds claim transactions, and updates subscription status.
+# Details:
+1. Create a worker service that:
+   - Queries for subscriptions where next_due_at <= current time
+   - Builds claim transactions that split payments according to ubiPercent
+   - Submits transactions to the Cardano network
+   - Updates subscription next_due_at and status
+   - Triggers webhook events
+2. Implement batching for efficient processing
+3. Add error handling and retry logic
+4. Implement locking to prevent duplicate processing
+5. Create monitoring and alerting for failed claims
+6. Add detailed logging for claim attempts
+7. Implement idempotency checks
+
+# Test Strategy:
+1. Unit tests for claim eligibility logic
+2. Integration tests for the complete claim flow
+3. Test transaction building and submission
+4. Test error handling and retries
+5. Test concurrent processing
+6. Test with various ubiPercent values
+
+# Subtasks:
+## 1. Select due subscriptions and schedule [pending]
+### Dependencies: None
+### Description: Query subscriptions due for claim; schedule worker runs and shard workloads.
+### Details:
+
+
+## 2. Locking and concurrency control [pending]
+### Dependencies: None
+### Description: Implement row-level locking or distributed locks to avoid double-claims.
+### Details:
+
+
+## 3. Build claim transaction with split outputs [pending]
+### Dependencies: None
+### Description: Assemble transaction splitting to merchant and UBI; include datum updates.
+### Details:
+
+
+## 4. Submit transaction and update status [pending]
+### Dependencies: None
+### Description: Submit tx, poll confirmation, update next_due and status transitions atomically.
+### Details:
+
+
+## 5. Webhook emission and idempotency [pending]
+### Dependencies: None
+### Description: Emit lifecycle webhooks with idempotency keys to avoid duplicates on retries.
+### Details:
+
+
+## 6. Batching and backpressure [pending]
+### Dependencies: None
+### Description: Design batching strategy and backpressure to control provider throughput and DB load.
+### Details:
+
+
+## 7. Failure handling, retries, and DLQ [pending]
+### Dependencies: None
+### Description: Implement retry policies, classify failures, and route persistent failures to a dead-letter queue for inspection.
+### Details:
+
+

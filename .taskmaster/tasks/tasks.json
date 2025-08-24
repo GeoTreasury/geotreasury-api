@@ -1,0 +1,917 @@
+{
+  "master": {
+    "tasks": [
+      {
+        "id": 1,
+        "title": "Setup Project Infrastructure",
+        "description": "Initialize the Node.js/Express project with TypeScript, configure environment variables, and set up database connections for Postgres and Redis.",
+        "details": "1. Create a new Node.js project with TypeScript\n2. Set up Express with middleware for security (Helmet, CORS, rate limiting)\n3. Configure environment variables as specified in PRD (DATABASE_URL, REDIS_URL, CARDANO_NETWORK, etc.)\n4. Set up Postgres connection using an ORM like Prisma or TypeORM\n5. Configure Redis for idempotency and caching\n6. Implement health check endpoints (/healthz, /metrics)\n7. Set up structured logging with request ID tracking\n8. Configure error handling middleware\n9. Implement basic security measures (API key validation, request validation)\n10. Set up project directory structure following best practices",
+        "testStrategy": "1. Unit tests for configuration loading\n2. Integration tests for database and Redis connections\n3. Health endpoint tests\n4. Security middleware tests\n5. Logging tests to ensure proper format",
+        "priority": "high",
+        "dependencies": [],
+        "status": "done",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Bootstrap Node.js/Express + TypeScript project",
+            "description": "Initialize project structure, tsconfig, scripts, and base Express app with healthz route.",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 1
+          },
+          {
+            "id": 2,
+            "title": "Environment configuration",
+            "description": "Define .env schema (DATABASE_URL, REDIS_URL, CARDANO_NETWORK, BLOCKFROST_API_KEY_MAINNET, APP_BASE_URL, GEOTREASURY_WEBHOOK_SECRET, LOG_LEVEL) and validation.",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 1
+          },
+          {
+            "id": 3,
+            "title": "Security middleware baseline",
+            "description": "Add Helmet, CORS, rate-limit placeholders, and request ID middleware.",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 1
+          },
+          {
+            "id": 4,
+            "title": "Database connections setup",
+            "description": "Configure Postgres and Redis clients, connection pooling, and graceful shutdown hooks.",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 1
+          },
+          {
+            "id": 5,
+            "title": "Project tooling and scripts",
+            "description": "Set up ESLint, Prettier, Husky pre-commit, npm scripts, and CI scaffolding.",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 1
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "title": "Implement Database Schema",
+        "description": "Create the database schema for all required entities: merchants, products, prices, customers, subscriptions, and events as specified in the PRD.",
+        "details": "1. Create migration files for all tables\n2. Implement the following tables with proper constraints and indexes:\n   - merchants (id, name, api_key_hash, webhook_url, ubi_percent, token_policy_id, token_asset_name_hex, token_decimals, merchant_payout_address, ubi_treasury_address, metadata JSONB, created_at, updated_at)\n   - products (id, merchant_id, name, description, active, metadata JSONB, entitlements_default JSONB, created_at, updated_at)\n   - prices (id, product_id, active, amount_base_units, interval enum('month','year'), token_policy_id, token_asset_name_hex, token_decimals, tax_inclusive boolean, metadata JSONB, created_at, updated_at)\n   - customers (id, merchant_id, email, external_ref, metadata JSONB, created_at, updated_at)\n   - subscriptions (id, merchant_id, customer_id, product_id, price_id, provider 'cardano', provider_subscription_id, amount_base_units, token_unit, interval, status enum('pending','active','past_due','canceled'), next_due_at, months_funded_cache int, script_address, subscription_nft, metadata JSONB, entitlements JSONB, created_at, updated_at)\n   - events (id, merchant_id, type, payload_json, created_at)\n3. Add appropriate foreign key constraints\n4. Create indexes for frequently queried fields\n5. Implement database models/entities in the application code",
+        "testStrategy": "1. Unit tests for model validation\n2. Migration tests to ensure schema can be created and rolled back\n3. Integration tests for CRUD operations on each entity\n4. Test JSON/JSONB field handling for metadata and entitlements\n5. Test enum constraints",
+        "priority": "high",
+        "dependencies": [
+          1
+        ],
+        "status": "done",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Design ERD and table relationships",
+            "description": "Model entities and relationships for merchants, products, prices, customers, subscriptions, and events.",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 2
+          },
+          {
+            "id": 2,
+            "title": "Write migration scripts for all tables",
+            "description": "Create forward/backward migrations for core tables with appropriate columns and types.",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 2
+          },
+          {
+            "id": 3,
+            "title": "Indexes, constraints, and enums",
+            "description": "Add PK/FK constraints, unique indexes, and enums (status, interval). Include performance-critical composite indexes.",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 2
+          },
+          {
+            "id": 4,
+            "title": "Seed data and reference values",
+            "description": "Create seed scripts for sample merchants, products, and prices to support local dev/testing.",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 2
+          },
+          {
+            "id": 5,
+            "title": "ORM/query models and repositories",
+            "description": "Define data access layer abstractions for each entity to encapsulate queries and validations.",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 2
+          },
+          {
+            "id": 6,
+            "title": "Validation rules and data integrity checks",
+            "description": "Implement application-level validations (e.g., price interval constraints, foreign key consistency) and test coverage.",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 2
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "title": "Develop Cardano Integration Layer",
+        "description": "Create a service layer to interact with the Cardano blockchain for transaction building, submission, and monitoring.",
+        "details": "1. Implement a Cardano provider service that abstracts blockchain interactions\n2. Support multiple provider backends (e.g., Blockfrost)\n3. Implement functions for:\n   - Address validation\n   - UTXO querying\n   - Transaction building\n   - Transaction signing and submission\n   - Transaction status monitoring\n4. Create utility functions for Cardano-specific operations:\n   - Converting between token units and human-readable amounts\n   - Handling token policy IDs and asset names\n   - Managing NFTs for subscription identification\n5. Implement caching for blockchain queries to reduce API calls\n6. Add error handling and retry logic for blockchain operations\n7. Create a transaction builder specifically for subscription operations",
+        "testStrategy": "1. Unit tests with mocked blockchain responses\n2. Integration tests against Cardano testnet (preprod)\n3. Test token conversion functions\n4. Test error handling and retry mechanisms\n5. Performance tests for caching effectiveness",
+        "priority": "high",
+        "dependencies": [
+          1
+        ],
+        "status": "done",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Define provider interface and adapter structure",
+            "description": "Specify TypeScript interfaces for blockchain provider operations (UTXO query, tx build, submit) and adapter pattern for Blockfrost or other backends.",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 3
+          },
+          {
+            "id": 2,
+            "title": "UTXO and address query module",
+            "description": "Implement functions to query UTXOs and addresses with caching to minimize provider calls; include error handling and retries.",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 3
+          },
+          {
+            "id": 3,
+            "title": "Transaction builder utilities",
+            "description": "Implement utilities to assemble transactions with inputs/outputs, minting, and datum/redeemer wiring.",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 3
+          },
+          {
+            "id": 4,
+            "title": "Submission and confirmation module",
+            "description": "Submit transactions and poll for confirmations with retries, backoff, and error classification.",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 3
+          },
+          {
+            "id": 5,
+            "title": "Address, assets, and serialization utils",
+            "description": "Provide helpers for Bech32/base16 addresses, multi-asset token units, and CBOR/PlutusData conversions.",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 3
+          },
+          {
+            "id": 6,
+            "title": "Caching layer and rate limiting",
+            "description": "Introduce caching for frequent queries and rate limit provider calls to avoid throttling.",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 3
+          },
+          {
+            "id": 7,
+            "title": "Error handling taxonomy and retries",
+            "description": "Define error classes for provider/network errors, implement retry/backoff policies and circuit breaker where needed.",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 3
+          }
+        ]
+      },
+      {
+        "id": 4,
+        "title": "Implement Smart Contract Logic",
+        "description": "Develop the Plutus smart contract for subscription escrow with claim, top-up, and cancel paths as specified in the PRD.",
+        "details": "1. Design the datum structure containing:\n   - merchant_pkh\n   - user_pkh\n   - token_unit\n   - amount_per_interval\n   - interval_secs\n   - next_due\n   - subscription_nft\n2. Implement the validator script with three spending paths:\n   - Claim path: Verify current time ≥ next_due, split payment between merchant and UBI treasury, update next_due\n   - Top-up path: Allow adding funds without changing next_due\n   - Cancel path: Allow user to withdraw remainder anytime\n3. Create helper functions to generate the script address\n4. Implement functions to create the subscription NFT\n5. Create utilities to serialize/deserialize the datum\n6. Develop transaction templates for each path\n7. Implement test helpers for contract interaction",
+        "testStrategy": "1. Unit tests for datum serialization/deserialization\n2. Property-based tests for validator logic\n3. Integration tests for each spending path\n4. Test edge cases (zero amounts, expired subscriptions)\n5. Test on Cardano testnet with real transactions",
+        "priority": "high",
+        "dependencies": [
+          3
+        ],
+        "status": "deferred",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Design datum structures for subscription UTXO",
+            "description": "Define Plutus datum types: merchant_pkh, user_pkh, token_unit, amount_per_interval, interval_secs, next_due, subscription_nft.",
+            "details": "",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 4
+          },
+          {
+            "id": 2,
+            "title": "Implement validator path: claim",
+            "description": "Implement claim validation: ensure now >= next_due, split payment to merchant and UBI, re-lock with updated next_due, preserve subscription_nft.",
+            "details": "",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 4
+          },
+          {
+            "id": 3,
+            "title": "Implement validator path: top-up",
+            "description": "Allow adding funds while keeping next_due unchanged; validate token_unit and NFT presence.",
+            "details": "",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 4
+          },
+          {
+            "id": 4,
+            "title": "Implement validator path: cancel",
+            "description": "Allow user to withdraw remainder; validate ownership and preserve invariant constraints.",
+            "details": "",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 4
+          },
+          {
+            "id": 5,
+            "title": "Serialization helpers for datum/redeemer",
+            "description": "Build CBOR/PlutusData serialization utilities to ensure consistent on/off-chain encoding.",
+            "details": "",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 4
+          },
+          {
+            "id": 6,
+            "title": "Unit tests and property tests for validator",
+            "description": "Write test vectors and QuickCheck-style property tests for claim, top-up, and cancel paths.",
+            "details": "",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 4
+          },
+          {
+            "id": 7,
+            "title": "Integration scaffolding and off-chain code",
+            "description": "Provide off-chain endpoints or scripts to build/redeem transactions with the validator.",
+            "details": "",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 4
+          },
+          {
+            "id": 8,
+            "title": "Transaction templates and reference scripts",
+            "description": "Build transaction templates and reference script handling for claim, top-up, and cancel paths.",
+            "details": "",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 4
+          }
+        ]
+      },
+      {
+        "id": 5,
+        "title": "Implement Merchant API Endpoints",
+        "description": "Develop the REST API endpoints for merchant operations including settings, products, prices, customers, and subscriptions management.",
+        "details": "1. Implement the following endpoints:\n   - POST /v1/merchants/settings\n   - POST /v1/products\n   - POST /v1/prices\n   - GET /v1/products/:id\n   - GET /v1/products\n   - GET /v1/prices?productId=...\n   - POST /v1/customers\n   - POST /v1/subscriptions\n   - GET /v1/subscriptions/:id\n   - PATCH /v1/subscriptions/:id/metadata\n   - POST /v1/subscriptions/:id/change-price\n   - POST /v1/subscriptions/:id/cancel\n2. Implement request validation using a schema validator\n3. Add authentication middleware for API key validation\n4. Implement proper error handling and response formatting\n5. Add pagination for list endpoints\n6. Implement filtering and sorting options\n7. Add rate limiting per merchant",
+        "testStrategy": "1. Unit tests for request validation\n2. Integration tests for each endpoint\n3. Authentication tests\n4. Error handling tests\n5. Performance tests for pagination and filtering\n6. Rate limiting tests",
+        "priority": "high",
+        "dependencies": [
+          1,
+          2,
+          3
+        ],
+        "status": "done",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Merchant settings endpoint",
+            "description": "POST /v1/merchants/settings with validation, persistence, and security (API key).",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 5
+          },
+          {
+            "id": 2,
+            "title": "Products endpoints",
+            "description": "POST/GET /v1/products with pagination/filtering, validation, and error handling.",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 5
+          },
+          {
+            "id": 3,
+            "title": "Prices endpoints",
+            "description": "POST /v1/prices and GET /v1/prices?productId=... with validation, token decimals handling, and active flag management.",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 5
+          },
+          {
+            "id": 4,
+            "title": "Customers endpoints",
+            "description": "POST /v1/customers with metadata handling and idempotency for externalRef.",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 5
+          },
+          {
+            "id": 5,
+            "title": "Subscriptions endpoints: create/get",
+            "description": "Implement POST /v1/subscriptions and GET /v1/subscriptions/:id with validation and DB integration.",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 5
+          },
+          {
+            "id": 6,
+            "title": "Subscriptions endpoints: metadata patch",
+            "description": "Implement PATCH /v1/subscriptions/:id/metadata with partial merge and validation.",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 5
+          },
+          {
+            "id": 7,
+            "title": "Subscriptions endpoints: change price & cancel",
+            "description": "Implement POST /v1/subscriptions/:id/change-price and POST /v1/subscriptions/:id/cancel with scheduling and state checks.",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 5
+          },
+          {
+            "id": 8,
+            "title": "Auth and API key middleware",
+            "description": "Implement API key auth, request ID, and shared middleware for security and observability.",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 5
+          }
+        ]
+      },
+      {
+        "id": 6,
+        "title": "Implement Subscription Creation Flow",
+        "description": "Develop the complete flow for creating a new subscription, including generating the smart contract address and subscription NFT.",
+        "details": "1. Implement the subscription creation service:\n   - Generate a unique subscription ID\n   - Create a subscription NFT\n   - Calculate the script address based on subscription parameters\n   - Store subscription details in the database\n   - Set initial status to 'pending'\n2. Create helper functions to:\n   - Calculate amount_per_interval based on price\n   - Determine next_due date based on interval\n   - Generate the subscription datum\n3. Implement validation for subscription parameters\n4. Add support for metadata and entitlements\n5. Create a service to check subscription funding status\n6. Implement status transition logic",
+        "testStrategy": "1. Unit tests for subscription creation logic\n2. Integration tests for the complete flow\n3. Test NFT creation and uniqueness\n4. Test script address generation\n5. Test status transitions\n6. Test with various price configurations",
+        "priority": "high",
+        "dependencies": [
+          2,
+          4,
+          5
+        ],
+        "status": "done",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Define subscription creation API contract",
+            "description": "Specify request/response schema, validation rules, and error cases for POST /v1/subscriptions.",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 6
+          },
+          {
+            "id": 2,
+            "title": "NFT minting and subscription NFT tracking",
+            "description": "Implement NFT policy and mint during subscription creation; store subscription_nft mapping in DB.",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 6
+          },
+          {
+            "id": 3,
+            "title": "Script address generation and datum construction",
+            "description": "Generate script address and build datum from price and merchant config; persist initial UTXO requirements.",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 6
+          },
+          {
+            "id": 4,
+            "title": "Database operations and state transitions",
+            "description": "Insert subscription, update status (pending->active), track next_due, and months_funded_cache.",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 6
+          },
+          {
+            "id": 5,
+            "title": "Idempotency and error handling",
+            "description": "Ensure subscription creation is idempotent with unique keys; implement error classification and retries.",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 6
+          },
+          {
+            "id": 6,
+            "title": "Sequence diagram and operational runbook",
+            "description": "Produce sequence diagrams for the flow and a runbook for operators including failure modes.",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 6
+          },
+          {
+            "id": 7,
+            "title": "Integration/E2E tests",
+            "description": "Create end-to-end tests covering happy path and error scenarios for subscription creation.",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 6
+          }
+        ]
+      },
+      {
+        "id": 7,
+        "title": "Implement Webhook System",
+        "description": "Develop the outbound webhook system to notify merchants of subscription lifecycle events with proper security and retry mechanisms.",
+        "details": "1. Implement webhook payload generation for events:\n   - subscription.created\n   - subscription.active\n   - subscription.past_due\n   - subscription.canceled\n   - topup_needed\n2. Create the webhook delivery service with:\n   - HMAC SHA-256 signature generation (x-gt-signature)\n   - Timestamp header (x-gt-timestamp)\n   - 5-minute replay protection\n   - Retry logic with exponential backoff\n3. Implement webhook event queuing using a job queue\n4. Create a webhook delivery worker\n5. Add logging for webhook attempts and responses\n6. Implement idempotency using Redis\n7. Create webhook testing tools for merchants",
+        "testStrategy": "1. Unit tests for payload generation and signature\n2. Integration tests for webhook delivery\n3. Tests for retry logic\n4. Tests for idempotency\n5. Tests for replay protection\n6. Load tests for webhook processing",
+        "priority": "medium",
+        "dependencies": [
+          1,
+          2,
+          5
+        ],
+        "status": "done",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Define v1 webhook payload schemas and TS types",
+            "description": "Create TypeScript types per event and JSON Schemas for subscription.created, subscription.active, subscription.past_due, subscription.canceled, and topup_needed.",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 7
+          },
+          {
+            "id": 2,
+            "title": "Canonicalization and headers spec",
+            "description": "Define canonical JSON stringification, required headers (x-gt-signature, x-gt-timestamp, x-gt-event, x-gt-version), and versioning rules.",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 7
+          },
+          {
+            "id": 3,
+            "title": "HMAC signature + replay protection",
+            "description": "Implement HMAC-SHA256 signing and timestamp window (default 5 minutes) with merchant-specific replay window from endpoint config.",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 7
+          },
+          {
+            "id": 4,
+            "title": "Delivery service with retries and DLQ",
+            "description": "Implement async delivery with exponential backoff (1m,5m,15m,1h), jitter, max attempts, and DLQ via Redis list/stream.",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 7
+          },
+          {
+            "id": 5,
+            "title": "Idempotency keys in Redis",
+            "description": "Use eventId + attempt-derived keys in Redis to guarantee idempotent deliveries and suppress duplicates.",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 7
+          },
+          {
+            "id": 6,
+            "title": "Logging and metrics for webhooks",
+            "description": "Add structured logs and Prometheus metrics for attempts, successes, failures, latency, and retries.",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 7
+          },
+          {
+            "id": 7,
+            "title": "Verification examples",
+            "description": "Provide verification examples for Node.js, Python, and curl showing signature check and replay window enforcement.",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 7
+          },
+          {
+            "id": 8,
+            "title": "Integrate endpoint management with delivery",
+            "description": "Wire /v1/webhooks/endpoints routes to delivery service and secret decryption; update docs references.",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 7
+          },
+          {
+            "id": 9,
+            "title": "Testing: unit + integration",
+            "description": "Add tests for signature verification, replay window, retry/backoff behavior, idempotency, and network failures.",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 7
+          },
+          {
+            "id": 10,
+            "title": "Docs: schemas and security guidance",
+            "description": "Update docs with JSON Schema examples, header semantics, security recommendations, and troubleshooting.",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 7
+          }
+        ]
+      },
+      {
+        "id": 8,
+        "title": "Implement Subscription Claimer Worker",
+        "description": "Develop the worker that identifies due subscriptions, builds claim transactions, and updates subscription status.",
+        "details": "1. Create a worker service that:\n   - Queries for subscriptions where next_due_at <= current time\n   - Builds claim transactions that split payments according to ubiPercent\n   - Submits transactions to the Cardano network\n   - Updates subscription next_due_at and status\n   - Triggers webhook events\n2. Implement batching for efficient processing\n3. Add error handling and retry logic\n4. Implement locking to prevent duplicate processing\n5. Create monitoring and alerting for failed claims\n6. Add detailed logging for claim attempts\n7. Implement idempotency checks",
+        "testStrategy": "1. Unit tests for claim eligibility logic\n2. Integration tests for the complete claim flow\n3. Test transaction building and submission\n4. Test error handling and retries\n5. Test concurrent processing\n6. Test with various ubiPercent values",
+        "priority": "high",
+        "dependencies": [
+          3,
+          4,
+          6
+        ],
+        "status": "done",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Select due subscriptions and schedule",
+            "description": "Query subscriptions due for claim; schedule worker runs and shard workloads.",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 8
+          },
+          {
+            "id": 2,
+            "title": "Locking and concurrency control",
+            "description": "Implement row-level locking or distributed locks to avoid double-claims.",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 8
+          },
+          {
+            "id": 3,
+            "title": "Build claim transaction with split outputs",
+            "description": "Assemble transaction splitting to merchant and UBI; include datum updates.",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 8
+          },
+          {
+            "id": 4,
+            "title": "Submit transaction and update status",
+            "description": "Submit tx, poll confirmation, update next_due and status transitions atomically.",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 8
+          },
+          {
+            "id": 5,
+            "title": "Webhook emission and idempotency",
+            "description": "Emit lifecycle webhooks with idempotency keys to avoid duplicates on retries.",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 8
+          },
+          {
+            "id": 6,
+            "title": "Batching and backpressure",
+            "description": "Design batching strategy and backpressure to control provider throughput and DB load.",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 8
+          },
+          {
+            "id": 7,
+            "title": "Failure handling, retries, and DLQ",
+            "description": "Implement retry policies, classify failures, and route persistent failures to a dead-letter queue for inspection.",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 8
+          }
+        ]
+      },
+      {
+        "id": 9,
+        "title": "Implement Subscription Monitor Worker",
+        "description": "Develop the worker that monitors subscription funding levels and sends topup_needed alerts.",
+        "details": "1. Create a monitor service that:\n   - Calculates months_funded_cache for each subscription\n   - Identifies subscriptions with less than 1 month of funding\n   - Identifies subscriptions within X days of next_due\n   - Triggers topup_needed webhook events\n2. Implement UTXO monitoring for subscription addresses\n3. Create a function to calculate months_funded based on current balance and price\n4. Add scheduling for regular monitoring runs\n5. Implement caching to reduce blockchain queries\n6. Add alerting for critically low-funded subscriptions\n7. Create dashboard metrics for funding health",
+        "testStrategy": "1. Unit tests for months_funded calculation\n2. Integration tests for the monitoring flow\n3. Test webhook triggering\n4. Test with various funding scenarios\n5. Test caching effectiveness\n6. Performance tests for large subscription volumes",
+        "priority": "medium",
+        "dependencies": [
+          3,
+          6,
+          7
+        ],
+        "status": "done",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "UTXO tracking module",
+            "description": "Track relevant UTXOs for subscriptions and cache results efficiently.",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 9
+          },
+          {
+            "id": 2,
+            "title": "Funding calculation algorithms",
+            "description": "Compute monthsFunded and thresholds (<1 month, within X days of nextDue) with token decimals awareness.",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 9
+          },
+          {
+            "id": 3,
+            "title": "Notification triggers and webhook integration",
+            "description": "Trigger topup_needed and lifecycle webhooks; ensure idempotency and retry with backoff.",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 9
+          },
+          {
+            "id": 4,
+            "title": "Caching and scheduling strategy",
+            "description": "Design scheduling cadence and caching TTLs to balance freshness and provider rate limits.",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 9
+          },
+          {
+            "id": 5,
+            "title": "Metrics and logging for monitor",
+            "description": "Expose key metrics (scan counts, alerts sent, cache hit rates) and structured logs.",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 9
+          },
+          {
+            "id": 6,
+            "title": "Integration tests for monitor",
+            "description": "E2E tests covering alert thresholds, idempotency, and webhook retries.",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 9
+          }
+        ]
+      },
+      {
+        "id": 10,
+        "title": "Implement Security and Compliance Features",
+        "description": "Enhance the API with security features including rate limiting, request validation, CORS, and webhook security.",
+        "details": "1. Implement comprehensive API security:\n   - Rate limiting per merchant and endpoint\n   - Request validation for all endpoints\n   - CORS allowlist configuration\n   - Helmet header hardening\n   - API key rotation capability\n2. Enhance webhook security:\n   - Implement HMAC signature verification\n   - Add replay protection with Redis\n   - Add IP allowlisting option\n3. Implement audit logging for sensitive operations\n4. Add request tracing with unique request IDs\n5. Create security monitoring and alerting\n6. Implement API key hashing for storage\n7. Add input sanitization to prevent injection attacks",
+        "testStrategy": "1. Security penetration tests\n2. Rate limit bypass tests\n3. CORS configuration tests\n4. Webhook signature forgery tests\n5. Replay attack tests\n6. Input validation tests with malicious payloads\n7. API key rotation tests",
+        "priority": "high",
+        "dependencies": [
+          1,
+          5,
+          7
+        ],
+        "status": "done",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Rate limiting and CORS configuration",
+            "description": "Configure rate limits per API key and strict CORS allowlist.",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 10
+          },
+          {
+            "id": 2,
+            "title": "Request validation and sanitization",
+            "description": "Implement schema validation, payload size limits, and input sanitization.",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 10
+          },
+          {
+            "id": 3,
+            "title": "Webhook HMAC verification middleware",
+            "description": "Verify signatures with replay protection using timestamp and nonce window.",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 10
+          },
+          {
+            "id": 4,
+            "title": "Audit logging and tamper-evident logs",
+            "description": "Implement audit logs for sensitive actions with append-only storage design and integrity checks.",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 10
+          },
+          {
+            "id": 5,
+            "title": "API key management and rotation",
+            "description": "Create API key issuance, hashing/storage, rotation procedures, and revocation endpoints.",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 10
+          },
+          {
+            "id": 6,
+            "title": "Security testing and threat modeling",
+            "description": "Define threat model, add automated security checks (linting, dependency scanning), and penetration testing plan.",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 10
+          }
+        ]
+      },
+      {
+        "id": 11,
+        "title": "Implement Observability and Metrics",
+        "description": "Add comprehensive logging, metrics collection, and monitoring capabilities to the API and workers.",
+        "details": "1. Implement structured logging throughout the application\n2. Create Prometheus metrics endpoints for:\n   - API request counts and latencies\n   - Subscription status counts\n   - Worker processing statistics\n   - Blockchain interaction metrics\n   - Webhook delivery success rates\n3. Add distributed tracing with request IDs\n4. Implement error tracking and aggregation\n5. Create health check endpoints with detailed status\n6. Add performance monitoring for database queries\n7. Implement alerting for critical failures\n8. Create operational dashboards",
+        "testStrategy": "1. Log format validation tests\n2. Metrics endpoint tests\n3. Trace propagation tests\n4. Health check tests with various failure scenarios\n5. Performance benchmark tests\n6. Alert triggering tests",
+        "priority": "medium",
+        "dependencies": [
+          1,
+          8,
+          9
+        ],
+        "status": "done",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Structured logging configuration",
+            "description": "Implement pino/winston logging with request IDs and correlation context.",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 11
+          },
+          {
+            "id": 2,
+            "title": "Prometheus metrics and dashboards",
+            "description": "Expose /metrics with key metrics for API and workers; define Grafana dashboards.",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 11
+          },
+          {
+            "id": 3,
+            "title": "Health checks and readiness probes",
+            "description": "Implement /healthz and readiness/liveness endpoints; integrate with container orchestration.",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 11
+          },
+          {
+            "id": 4,
+            "title": "Error tracking integration",
+            "description": "Integrate with an error tracking system (e.g., Sentry) and define sampling rules.",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 11
+          },
+          {
+            "id": 5,
+            "title": "Operational dashboards and alerts",
+            "description": "Define alert rules and operational dashboards for latency, error rates, queue depth, and blockchain provider health.",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 11
+          }
+        ]
+      },
+      {
+        "id": 12,
+        "title": "Implement Documentation and Developer Tools",
+        "description": "Create comprehensive API documentation, developer guides, and testing tools for merchants.",
+        "details": "1. Generate OpenAPI/Swagger documentation for all endpoints\n2. Create detailed implementation guides for merchants\n3. Develop webhook testing tools\n4. Create example code for common operations\n5. Implement a webhook simulator for testing\n6. Create a subscription lifecycle visualization tool\n7. Document error codes and resolution steps\n8. Create a postman/insomnia collection for API testing\n9. Implement a debug mode for detailed logging\n10. Create environment setup guides for development and production",
+        "testStrategy": "1. Documentation accuracy tests\n2. Example code validation\n3. Webhook simulator tests\n4. API client tests with the documentation\n5. User acceptance testing with sample merchant integrations",
+        "priority": "medium",
+        "dependencies": [
+          5,
+          7,
+          10
+        ],
+        "status": "done",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "API reference documentation",
+            "description": "Generate OpenAPI spec and docs for all endpoints with examples.",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 12
+          },
+          {
+            "id": 2,
+            "title": "Integration guides and examples",
+            "description": "Provide integration guides and code samples for common merchant scenarios including webhook verification.",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 12
+          },
+          {
+            "id": 3,
+            "title": "Testing tools and SDK stubs",
+            "description": "Create Postman collection, mock server, and Node SDK stubs for local testing.",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 12
+          },
+          {
+            "id": 4,
+            "title": "Documentation maintenance workflow",
+            "description": "Define process to keep docs in sync with code, including CI checks and versioning.",
+            "details": "",
+            "status": "done",
+            "dependencies": [],
+            "parentTaskId": 12
+          }
+        ]
+      },
+      {
+        "id": 13,
+        "title": "Implement per-merchant webhook secret management (Stripe-style)",
+        "description": "Generate unique webhook secrets per merchant, support multiple endpoints with separate secrets, rotation & revocation, hashed storage, and verification updates.",
+        "details": "- Add DB tables: webhook_endpoints(id, merchant_id, url, secret_hash, status, created_at, last_used_at)\n- Secret generation API: POST /v1/webhooks/endpoints (returns secret once)\n- List endpoints: GET /v1/webhooks/endpoints\n- Rotate/revoke: POST /v1/webhooks/endpoints/:id/rotate, POST /v1/webhooks/endpoints/:id/revoke\n- HMAC: sign per endpoint with its secret; fallback to global env secret for legacy\n- Enforce replay window per endpoint/merchant; log deliveries\n- Add audits; update docs & examples; tests for signing/verification & rotation",
+        "testStrategy": "Unit tests for HMAC; integration tests for create/rotate/revoke and delivery selection; migration tests",
+        "status": "done",
+        "dependencies": [
+          7
+        ],
+        "priority": "high",
+        "subtasks": []
+      }
+    ],
+    "metadata": {
+      "created": "2025-08-22T16:32:26.325Z",
+      "updated": "2025-08-23T20:12:52.023Z",
+      "description": "Tasks for master context"
+    }
+  }
+}

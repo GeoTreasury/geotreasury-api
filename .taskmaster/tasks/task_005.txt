@@ -1,0 +1,84 @@
+# Task ID: 5
+# Title: Implement Merchant API Endpoints
+# Status: done
+# Dependencies: 1, 2, 3
+# Priority: high
+# Description: Develop the REST API endpoints for merchant operations including settings, products, prices, customers, and subscriptions management.
+# Details:
+1. Implement the following endpoints:
+   - POST /v1/merchants/settings
+   - POST /v1/products
+   - POST /v1/prices
+   - GET /v1/products/:id
+   - GET /v1/products
+   - GET /v1/prices?productId=...
+   - POST /v1/customers
+   - POST /v1/subscriptions
+   - GET /v1/subscriptions/:id
+   - PATCH /v1/subscriptions/:id/metadata
+   - POST /v1/subscriptions/:id/change-price
+   - POST /v1/subscriptions/:id/cancel
+2. Implement request validation using a schema validator
+3. Add authentication middleware for API key validation
+4. Implement proper error handling and response formatting
+5. Add pagination for list endpoints
+6. Implement filtering and sorting options
+7. Add rate limiting per merchant
+
+# Test Strategy:
+1. Unit tests for request validation
+2. Integration tests for each endpoint
+3. Authentication tests
+4. Error handling tests
+5. Performance tests for pagination and filtering
+6. Rate limiting tests
+
+# Subtasks:
+## 1. Merchant settings endpoint [done]
+### Dependencies: None
+### Description: POST /v1/merchants/settings with validation, persistence, and security (API key).
+### Details:
+
+
+## 2. Products endpoints [done]
+### Dependencies: None
+### Description: POST/GET /v1/products with pagination/filtering, validation, and error handling.
+### Details:
+
+
+## 3. Prices endpoints [done]
+### Dependencies: None
+### Description: POST /v1/prices and GET /v1/prices?productId=... with validation, token decimals handling, and active flag management.
+### Details:
+
+
+## 4. Customers endpoints [done]
+### Dependencies: None
+### Description: POST /v1/customers with metadata handling and idempotency for externalRef.
+### Details:
+
+
+## 5. Subscriptions endpoints: create/get [done]
+### Dependencies: None
+### Description: Implement POST /v1/subscriptions and GET /v1/subscriptions/:id with validation and DB integration.
+### Details:
+
+
+## 6. Subscriptions endpoints: metadata patch [done]
+### Dependencies: None
+### Description: Implement PATCH /v1/subscriptions/:id/metadata with partial merge and validation.
+### Details:
+
+
+## 7. Subscriptions endpoints: change price & cancel [done]
+### Dependencies: None
+### Description: Implement POST /v1/subscriptions/:id/change-price and POST /v1/subscriptions/:id/cancel with scheduling and state checks.
+### Details:
+
+
+## 8. Auth and API key middleware [done]
+### Dependencies: None
+### Description: Implement API key auth, request ID, and shared middleware for security and observability.
+### Details:
+
+

@@ -1,0 +1,63 @@
+# Task ID: 2
+# Title: Implement Database Schema
+# Status: done
+# Dependencies: 1
+# Priority: high
+# Description: Create the database schema for all required entities: merchants, products, prices, customers, subscriptions, and events as specified in the PRD.
+# Details:
+1. Create migration files for all tables
+2. Implement the following tables with proper constraints and indexes:
+   - merchants (id, name, api_key_hash, webhook_url, ubi_percent, token_policy_id, token_asset_name_hex, token_decimals, merchant_payout_address, ubi_treasury_address, metadata JSONB, created_at, updated_at)
+   - products (id, merchant_id, name, description, active, metadata JSONB, entitlements_default JSONB, created_at, updated_at)
+   - prices (id, product_id, active, amount_base_units, interval enum('month','year'), token_policy_id, token_asset_name_hex, token_decimals, tax_inclusive boolean, metadata JSONB, created_at, updated_at)
+   - customers (id, merchant_id, email, external_ref, metadata JSONB, created_at, updated_at)
+   - subscriptions (id, merchant_id, customer_id, product_id, price_id, provider 'cardano', provider_subscription_id, amount_base_units, token_unit, interval, status enum('pending','active','past_due','canceled'), next_due_at, months_funded_cache int, script_address, subscription_nft, metadata JSONB, entitlements JSONB, created_at, updated_at)
+   - events (id, merchant_id, type, payload_json, created_at)
+3. Add appropriate foreign key constraints
+4. Create indexes for frequently queried fields
+5. Implement database models/entities in the application code
+
+# Test Strategy:
+1. Unit tests for model validation
+2. Migration tests to ensure schema can be created and rolled back
+3. Integration tests for CRUD operations on each entity
+4. Test JSON/JSONB field handling for metadata and entitlements
+5. Test enum constraints
+
+# Subtasks:
+## 1. Design ERD and table relationships [done]
+### Dependencies: None
+### Description: Model entities and relationships for merchants, products, prices, customers, subscriptions, and events.
+### Details:
+
+
+## 2. Write migration scripts for all tables [done]
+### Dependencies: None
+### Description: Create forward/backward migrations for core tables with appropriate columns and types.
+### Details:
+
+
+## 3. Indexes, constraints, and enums [done]
+### Dependencies: None
+### Description: Add PK/FK constraints, unique indexes, and enums (status, interval). Include performance-critical composite indexes.
+### Details:
+
+
+## 4. Seed data and reference values [done]
+### Dependencies: None
+### Description: Create seed scripts for sample merchants, products, and prices to support local dev/testing.
+### Details:
+
+
+## 5. ORM/query models and repositories [done]
+### Dependencies: None
+### Description: Define data access layer abstractions for each entity to encapsulate queries and validations.
+### Details:
+
+
+## 6. Validation rules and data integrity checks [done]
+### Dependencies: None
+### Description: Implement application-level validations (e.g., price interval constraints, foreign key consistency) and test coverage.
+### Details:
+
+

@@ -1,0 +1,193 @@
+// Prisma schema for GeoTreasury API per PRD
+// https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Interval {
+  month
+  year
+}
+
+enum SubscriptionStatus {
+  pending
+  active
+  past_due
+  canceled
+}
+
+enum Provider {
+  cardano
+}
+
+model Merchant {
+  id                    String   @id @default(cuid())
+  name                  String
+  api_key_hash          String
+  webhook_url           String
+  ubi_percent           Decimal  @db.Decimal(5, 4)
+  token_policy_id       String?
+  token_asset_name_hex  String?
+  token_decimals        Int?
+  merchant_payout_address String
+  ubi_treasury_address  String
+  metadata              Json?
+  created_at            DateTime @default(now())
+  updated_at            DateTime @updatedAt
+
+  products              Product[]
+  customers             Customer[]
+  subscriptions         Subscription[]
+  events                Event[]
+  webhookEndpoints      WebhookEndpoint[]
+  auditLogs             AuditLog[]
+
+  @@unique([api_key_hash])
+}
+
+model Product {
+  id                   String   @id @default(cuid())
+  merchantId           String
+  name                 String
+  description          String?
+  active               Boolean  @default(true)
+  metadata             Json?
+  entitlements_default Json?
+  created_at           DateTime @default(now())
+  updated_at           DateTime @updatedAt
+
+  merchant             Merchant @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+  prices               Price[]
+  subscriptions        Subscription[]
+
+  @@index([merchantId, active])
+  @@unique([merchantId, name])
+}
+
+model Price {
+  id                  String   @id @default(cuid())
+  productId           String
+  active              Boolean  @default(true)
+  amount_base_units   BigInt   @db.BigInt
+  interval            Interval
+  token_policy_id     String
+  token_asset_name_hex String
+  token_decimals      Int
+  tax_inclusive       Boolean? @default(false)
+  metadata            Json?
+  created_at          DateTime @default(now())
+  updated_at          DateTime @updatedAt
+
+  product             Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  subscriptions       Subscription[]
+
+  @@index([productId, active])
+}
+
+model Customer {
+  id          String   @id @default(cuid())
+  merchantId  String
+  email       String
+  external_ref String?
+  metadata    Json?
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+
+  merchant    Merchant @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+  subscriptions Subscription[]
+
+  @@index([merchantId, email])
+  @@unique([merchantId, email])
+  @@unique([merchantId, external_ref])
+}
+
+model Subscription {
+  id                    String   @id @default(cuid())
+  merchantId            String
+  customerId            String
+  productId             String
+  priceId               String
+  provider              Provider @default(cardano)
+  provider_subscription_id String?
+  amount_base_units     BigInt   @db.BigInt
+  token_unit            String
+  interval              Interval
+  status                SubscriptionStatus
+  next_due_at           DateTime?
+  months_funded_cache   Int?
+  script_address        String?
+  subscription_nft      String?
+  metadata              Json?
+  entitlements          Json?
+  created_at            DateTime @default(now())
+  updated_at            DateTime @updatedAt
+
+  merchant              Merchant     @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+  customer              Customer     @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  product               Product      @relation(fields: [productId], references: [id], onDelete: Cascade)
+  price                 Price        @relation(fields: [priceId], references: [id], onDelete: Restrict)
+
+  @@index([merchantId, status])
+  @@index([customerId])
+  @@index([priceId])
+  @@unique([provider, provider_subscription_id])
+}
+
+model Event {
+  id           String   @id @default(cuid())
+  merchantId   String
+  type         String
+  payload_json Json
+  created_at   DateTime @default(now())
+
+  merchant     Merchant @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+
+  @@index([merchantId, created_at])
+}
+
+enum WebhookEndpointStatus {
+  active
+  revoked
+}
+
+model WebhookEndpoint {
+  id               String                 @id @default(cuid())
+  merchantId       String
+  url              String
+  secret_ciphertext String
+  last_four        String
+  status           WebhookEndpointStatus  @default(active)
+  replay_window_ms Int                    @default(300000)
+  created_at       DateTime               @default(now())
+  last_used_at     DateTime?
+
+  merchant         Merchant               @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+
+  @@index([merchantId, status])
+  @@index([merchantId, url])
+}
+
+model AuditLog {
+  id            String   @id @default(cuid())
+  merchantId    String
+  actor_key     String?
+  action        String
+  resource_type String
+  resource_id   String
+  payload_json  Json?
+  prev_hash     String?
+  hash          String
+  created_at    DateTime @default(now())
+
+  merchant      Merchant @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+
+  @@map("audit_log")
+  @@index([merchantId, created_at])
+}

@@ -1,0 +1,130 @@
+{
+  "info": {
+    "name": "GeoTreasury API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_postman_id": "b20f1f4b-0000-0000-0000-000000000001"
+  },
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        { "name": "healthz", "request": { "method": "GET", "header": [], "url": { "raw": "{{baseUrl}}/healthz", "host": ["{{baseUrl}}"], "path": ["healthz"] } } },
+        { "name": "readyz", "request": { "method": "GET", "header": [], "url": { "raw": "{{baseUrl}}/readyz", "host": ["{{baseUrl}}"], "path": ["readyz"] } } },
+        { "name": "metrics", "request": { "method": "GET", "header": [], "url": { "raw": "{{baseUrl}}/metrics", "host": ["{{baseUrl}}"], "path": ["metrics"] } } }
+      ]
+    },
+    {
+      "name": "Merchants",
+      "item": [
+        {
+          "name": "POST /v1/merchants/settings",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "x-gt-api-key", "value": "{{apiKey}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": { "raw": "{{baseUrl}}/v1/merchants/settings", "host": ["{{baseUrl}}"], "path": ["v1","merchants","settings"] },
+            "body": { "mode": "raw", "raw": "{\n  \"ubiPercent\": 0.02,\n  \"tokenPolicyId\": \"policy123\",\n  \"tokenAssetNameHex\": \"5553444d\",\n  \"tokenDecimals\": 6,\n  \"merchantPayoutAddress\": \"addr_test1qpayout\",\n  \"ubiTreasuryAddress\": \"addr_test1qubi\",\n  \"metadata\": { \"env\": \"dev\" }\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Products",
+      "item": [
+        {
+          "name": "POST /v1/products",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "x-gt-api-key", "value": "{{apiKey}}" }, { "key": "Content-Type", "value": "application/json" } ],
+            "url": { "raw": "{{baseUrl}}/v1/products", "host": ["{{baseUrl}}"], "path": ["v1","products"] },
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Pro Subscription\",\n  \"description\": \"Monthly tier\",\n  \"active\": true,\n  \"metadata\": {\"category\": \"subs\"},\n  \"entitlementsDefault\": {\"features\":[\"feature:a\",\"feature:b\"]}\n}" }
+          }
+        },
+        { "name": "GET /v1/products", "request": { "method": "GET", "header": [ { "key": "x-gt-api-key", "value": "{{apiKey}}" } ], "url": { "raw": "{{baseUrl}}/v1/products", "host": ["{{baseUrl}}"], "path": ["v1","products"] } } },
+        { "name": "GET /v1/products/:id", "request": { "method": "GET", "header": [ { "key": "x-gt-api-key", "value": "{{apiKey}}" } ], "url": { "raw": "{{baseUrl}}/v1/products/{{productId}}", "host": ["{{baseUrl}}"], "path": ["v1","products","{{productId}}"] } } }
+      ]
+    },
+    {
+      "name": "Prices",
+      "item": [
+        {
+          "name": "POST /v1/prices",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "x-gt-api-key", "value": "{{apiKey}}" }, { "key": "Content-Type", "value": "application/json" } ],
+            "url": { "raw": "{{baseUrl}}/v1/prices", "host": ["{{baseUrl}}"], "path": ["v1","prices"] },
+            "body": { "mode": "raw", "raw": "{\n  \"productId\": \"{{productId}}\",\n  \"amountBaseUnits\": 1000000,\n  \"interval\": \"month\",\n  \"tokenPolicyId\": \"policy123\",\n  \"tokenAssetNameHex\": \"5553444d\",\n  \"tokenDecimals\": 6,\n  \"taxInclusive\": false,\n  \"active\": true\n}" }
+          }
+        },
+        { "name": "GET /v1/prices?productId", "request": { "method": "GET", "header": [ { "key": "x-gt-api-key", "value": "{{apiKey}}" } ], "url": { "raw": "{{baseUrl}}/v1/prices?productId={{productId}}", "host": ["{{baseUrl}}"], "path": ["v1","prices"], "query": [ { "key": "productId", "value": "{{productId}}" } ] } } }
+      ]
+    },
+    {
+      "name": "Customers",
+      "item": [
+        {
+          "name": "POST /v1/customers",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "x-gt-api-key", "value": "{{apiKey}}" }, { "key": "Content-Type", "value": "application/json" } ],
+            "url": { "raw": "{{baseUrl}}/v1/customers", "host": ["{{baseUrl}}"], "path": ["v1","customers"] },
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"user@example.com\",\n  \"externalRef\": \"ext-001\",\n  \"metadata\": { \"plan\": \"pro\" }\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Subscriptions",
+      "item": [
+        {
+          "name": "POST /v1/subscriptions",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "x-gt-api-key", "value": "{{apiKey}}" }, { "key": "Content-Type", "value": "application/json" } ],
+            "url": { "raw": "{{baseUrl}}/v1/subscriptions", "host": ["{{baseUrl}}"], "path": ["v1","subscriptions"] },
+            "body": { "mode": "raw", "raw": "{\n  \"customerId\": \"{{customerId}}\",\n  \"priceId\": \"{{priceId}}\",\n  \"returnUrl\": \"http://localhost:3000/return\",\n  \"metadata\": { \"orderId\": \"123\" }\n}" }
+          }
+        },
+        { "name": "GET /v1/subscriptions/:id", "request": { "method": "GET", "header": [ { "key": "x-gt-api-key", "value": "{{apiKey}}" } ], "url": { "raw": "{{baseUrl}}/v1/subscriptions/{{subscriptionId}}", "host": ["{{baseUrl}}"], "path": ["v1","subscriptions","{{subscriptionId}}"] } } },
+        { "name": "PATCH /v1/subscriptions/:id/metadata", "request": { "method": "PATCH", "header": [ { "key": "x-gt-api-key", "value": "{{apiKey}}" }, { "key": "Content-Type", "value": "application/json" } ], "url": { "raw": "{{baseUrl}}/v1/subscriptions/{{subscriptionId}}/metadata", "host": ["{{baseUrl}}"], "path": ["v1","subscriptions","{{subscriptionId}}","metadata"] }, "body": { "mode": "raw", "raw": "{\n  \"metadata\": { \"tag\": \"vip\" },\n  \"entitlements\": { \"feature:b\": true }\n}" } } },
+        { "name": "POST /v1/subscriptions/:id/change-price", "request": { "method": "POST", "header": [ { "key": "x-gt-api-key", "value": "{{apiKey}}" }, { "key": "Content-Type", "value": "application/json" } ], "url": { "raw": "{{baseUrl}}/v1/subscriptions/{{subscriptionId}}/change-price", "host": ["{{baseUrl}}"], "path": ["v1","subscriptions","{{subscriptionId}}","change-price"] }, "body": { "mode": "raw", "raw": "{ \"priceId\": \"{{priceId}}\" }" } } },
+        { "name": "POST /v1/subscriptions/:id/cancel", "request": { "method": "POST", "header": [ { "key": "x-gt-api-key", "value": "{{apiKey}}" } ], "url": { "raw": "{{baseUrl}}/v1/subscriptions/{{subscriptionId}}/cancel", "host": ["{{baseUrl}}"], "path": ["v1","subscriptions","{{subscriptionId}}","cancel"] } } }
+      ]
+    },
+    {
+      "name": "Webhooks",
+      "item": [
+        { "name": "POST /v1/webhooks/endpoints", "request": { "method": "POST", "header": [ { "key": "x-gt-api-key", "value": "{{apiKey}}" }, { "key": "Content-Type", "value": "application/json" } ], "url": { "raw": "{{baseUrl}}/v1/webhooks/endpoints", "host": ["{{baseUrl}}"], "path": ["v1","webhooks","endpoints"] }, "body": { "mode": "raw", "raw": "{ \"url\": \"https://webhook.site/your-id\", \"replayWindowMs\": 300000 }" } } },
+        { "name": "GET /v1/webhooks/endpoints", "request": { "method": "GET", "header": [ { "key": "x-gt-api-key", "value": "{{apiKey}}" } ], "url": { "raw": "{{baseUrl}}/v1/webhooks/endpoints", "host": ["{{baseUrl}}"], "path": ["v1","webhooks","endpoints"] } } },
+        { "name": "POST /v1/webhooks/endpoints/:id/rotate", "request": { "method": "POST", "header": [ { "key": "x-gt-api-key", "value": "{{apiKey}}" } ], "url": { "raw": "{{baseUrl}}/v1/webhooks/endpoints/{{endpointId}}/rotate", "host": ["{{baseUrl}}"], "path": ["v1","webhooks","endpoints","{{endpointId}}","rotate"] } } },
+        { "name": "POST /v1/webhooks/endpoints/:id/revoke", "request": { "method": "POST", "header": [ { "key": "x-gt-api-key", "value": "{{apiKey}}" } ], "url": { "raw": "{{baseUrl}}/v1/webhooks/endpoints/{{endpointId}}/revoke", "host": ["{{baseUrl}}"], "path": ["v1","webhooks","endpoints","{{endpointId}}","revoke"] } } },
+        { "name": "POST /v1/webhooks/endpoints/test", "request": { "method": "POST", "header": [ { "key": "x-gt-api-key", "value": "{{apiKey}}" } ], "url": { "raw": "{{baseUrl}}/v1/webhooks/endpoints/test", "host": ["{{baseUrl}}"], "path": ["v1","webhooks","endpoints","test"] } } }
+      ]
+    },
+    {
+      "name": "Cardano (testing)",
+      "item": [
+        { "name": "POST /v1/cardano/validate", "request": { "method": "POST", "header": [ { "key": "x-gt-api-key", "value": "{{apiKey}}" }, { "key": "Content-Type", "value": "application/json" } ], "url": { "raw": "{{baseUrl}}/v1/cardano/validate", "host": ["{{baseUrl}}"], "path": ["v1","cardano","validate"] }, "body": { "mode": "raw", "raw": "{ \"address\": \"{{testAddress}}\" }" } } },
+        { "name": "POST /v1/cardano/utxos", "request": { "method": "POST", "header": [ { "key": "x-gt-api-key", "value": "{{apiKey}}" }, { "key": "Content-Type", "value": "application/json" } ], "url": { "raw": "{{baseUrl}}/v1/cardano/utxos", "host": ["{{baseUrl}}"], "path": ["v1","cardano","utxos"] }, "body": { "mode": "raw", "raw": "{ \"address\": \"{{testAddress}}\" }" } } }
+      ]
+    }
+  ],
+  "event": [],
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "apiKey", "value": "" },
+    { "key": "productId", "value": "" },
+    { "key": "priceId", "value": "" },
+    { "key": "customerId", "value": "" },
+    { "key": "subscriptionId", "value": "" },
+    { "key": "endpointId", "value": "" },
+    { "key": "testAddress", "value": "addr_test1..." }
+  ]
+}
+
+
+
+
+

@@ -1,0 +1,37 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.geotreasury.dev/webhooks/v1/subscription.active.json",
+  "title": "subscription.active v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "subscriptionId",
+    "customerId",
+    "productId",
+    "priceId",
+    "status",
+    "monthsFunded",
+    "amountBaseUnits",
+    "tokenUnit",
+    "interval",
+    "occurredAt"
+  ],
+  "properties": {
+    "version": { "const": "v1" },
+    "subscriptionId": { "type": "string" },
+    "customerId": { "type": "string" },
+    "productId": { "type": "string" },
+    "priceId": { "type": "string" },
+    "status": { "type": "string" },
+    "nextDue": { "type": ["string", "null"], "format": "date-time" },
+    "monthsFunded": { "type": "number" },
+    "amountBaseUnits": { "type": "string", "pattern": "^[0-9]+$" },
+    "tokenUnit": { "type": "string" },
+    "interval": { "type": "string" },
+    "metadata": {},
+    "entitlements": {},
+    "occurredAt": { "type": "string", "format": "date-time" }
+  }
+}
+

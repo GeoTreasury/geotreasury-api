@@ -1,0 +1,60 @@
+# Task ID: 11
+# Title: Implement Observability and Metrics
+# Status: in-progress
+# Dependencies: 1, 8, 9
+# Priority: medium
+# Description: Add comprehensive logging, metrics collection, and monitoring capabilities to the API and workers.
+# Details:
+1. Implement structured logging throughout the application
+2. Create Prometheus metrics endpoints for:
+   - API request counts and latencies
+   - Subscription status counts
+   - Worker processing statistics
+   - Blockchain interaction metrics
+   - Webhook delivery success rates
+3. Add distributed tracing with request IDs
+4. Implement error tracking and aggregation
+5. Create health check endpoints with detailed status
+6. Add performance monitoring for database queries
+7. Implement alerting for critical failures
+8. Create operational dashboards
+
+# Test Strategy:
+1. Log format validation tests
+2. Metrics endpoint tests
+3. Trace propagation tests
+4. Health check tests with various failure scenarios
+5. Performance benchmark tests
+6. Alert triggering tests
+
+# Subtasks:
+## 1. Structured logging configuration [done]
+### Dependencies: None
+### Description: Implement pino/winston logging with request IDs and correlation context.
+### Details:
+
+
+## 2. Prometheus metrics and dashboards [done]
+### Dependencies: None
+### Description: Expose /metrics with key metrics for API and workers; define Grafana dashboards.
+### Details:
+
+
+## 3. Health checks and readiness probes [done]
+### Dependencies: None
+### Description: Implement /healthz and readiness/liveness endpoints; integrate with container orchestration.
+### Details:
+
+
+## 4. Error tracking integration [done]
+### Dependencies: None
+### Description: Integrate with an error tracking system (e.g., Sentry) and define sampling rules.
+### Details:
+
+
+## 5. Operational dashboards and alerts [done]
+### Dependencies: None
+### Description: Define alert rules and operational dashboards for latency, error rates, queue depth, and blockchain provider health.
+### Details:
+
+

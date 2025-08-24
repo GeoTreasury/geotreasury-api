@@ -1,0 +1,64 @@
+# Task ID: 9
+# Title: Implement Subscription Monitor Worker
+# Status: pending
+# Dependencies: 3, 6, 7
+# Priority: medium
+# Description: Develop the worker that monitors subscription funding levels and sends topup_needed alerts.
+# Details:
+1. Create a monitor service that:
+   - Calculates months_funded_cache for each subscription
+   - Identifies subscriptions with less than 1 month of funding
+   - Identifies subscriptions within X days of next_due
+   - Triggers topup_needed webhook events
+2. Implement UTXO monitoring for subscription addresses
+3. Create a function to calculate months_funded based on current balance and price
+4. Add scheduling for regular monitoring runs
+5. Implement caching to reduce blockchain queries
+6. Add alerting for critically low-funded subscriptions
+7. Create dashboard metrics for funding health
+
+# Test Strategy:
+1. Unit tests for months_funded calculation
+2. Integration tests for the monitoring flow
+3. Test webhook triggering
+4. Test with various funding scenarios
+5. Test caching effectiveness
+6. Performance tests for large subscription volumes
+
+# Subtasks:
+## 1. UTXO tracking module [pending]
+### Dependencies: None
+### Description: Track relevant UTXOs for subscriptions and cache results efficiently.
+### Details:
+
+
+## 2. Funding calculation algorithms [pending]
+### Dependencies: None
+### Description: Compute monthsFunded and thresholds (<1 month, within X days of nextDue) with token decimals awareness.
+### Details:
+
+
+## 3. Notification triggers and webhook integration [pending]
+### Dependencies: None
+### Description: Trigger topup_needed and lifecycle webhooks; ensure idempotency and retry with backoff.
+### Details:
+
+
+## 4. Caching and scheduling strategy [pending]
+### Dependencies: None
+### Description: Design scheduling cadence and caching TTLs to balance freshness and provider rate limits.
+### Details:
+
+
+## 5. Metrics and logging for monitor [pending]
+### Dependencies: None
+### Description: Expose key metrics (scan counts, alerts sent, cache hit rates) and structured logs.
+### Details:
+
+
+## 6. Integration tests for monitor [pending]
+### Dependencies: None
+### Description: E2E tests covering alert thresholds, idempotency, and webhook retries.
+### Details:
+
+

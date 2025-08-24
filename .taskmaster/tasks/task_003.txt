@@ -1,0 +1,73 @@
+# Task ID: 3
+# Title: Develop Cardano Integration Layer
+# Status: done
+# Dependencies: 1
+# Priority: high
+# Description: Create a service layer to interact with the Cardano blockchain for transaction building, submission, and monitoring.
+# Details:
+1. Implement a Cardano provider service that abstracts blockchain interactions
+2. Support multiple provider backends (e.g., Blockfrost)
+3. Implement functions for:
+   - Address validation
+   - UTXO querying
+   - Transaction building
+   - Transaction signing and submission
+   - Transaction status monitoring
+4. Create utility functions for Cardano-specific operations:
+   - Converting between token units and human-readable amounts
+   - Handling token policy IDs and asset names
+   - Managing NFTs for subscription identification
+5. Implement caching for blockchain queries to reduce API calls
+6. Add error handling and retry logic for blockchain operations
+7. Create a transaction builder specifically for subscription operations
+
+# Test Strategy:
+1. Unit tests with mocked blockchain responses
+2. Integration tests against Cardano testnet (preprod)
+3. Test token conversion functions
+4. Test error handling and retry mechanisms
+5. Performance tests for caching effectiveness
+
+# Subtasks:
+## 1. Define provider interface and adapter structure [done]
+### Dependencies: None
+### Description: Specify TypeScript interfaces for blockchain provider operations (UTXO query, tx build, submit) and adapter pattern for Blockfrost or other backends.
+### Details:
+
+
+## 2. UTXO and address query module [done]
+### Dependencies: None
+### Description: Implement functions to query UTXOs and addresses with caching to minimize provider calls; include error handling and retries.
+### Details:
+
+
+## 3. Transaction builder utilities [done]
+### Dependencies: None
+### Description: Implement utilities to assemble transactions with inputs/outputs, minting, and datum/redeemer wiring.
+### Details:
+
+
+## 4. Submission and confirmation module [done]
+### Dependencies: None
+### Description: Submit transactions and poll for confirmations with retries, backoff, and error classification.
+### Details:
+
+
+## 5. Address, assets, and serialization utils [done]
+### Dependencies: None
+### Description: Provide helpers for Bech32/base16 addresses, multi-asset token units, and CBOR/PlutusData conversions.
+### Details:
+
+
+## 6. Caching layer and rate limiting [done]
+### Dependencies: None
+### Description: Introduce caching for frequent queries and rate limit provider calls to avoid throttling.
+### Details:
+
+
+## 7. Error handling taxonomy and retries [done]
+### Dependencies: None
+### Description: Define error classes for provider/network errors, implement retry/backoff policies and circuit breaker where needed.
+### Details:
+
+
